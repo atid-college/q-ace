@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../packages/core/schemas/suite.schema.json
+suite: Login
+baseURL: ${BASE_URL}
+tags: [smoke]
+
+flows:
+  login:
+    - Enter "{{email}}" in the email field
+    - Enter "${PASSWORD}" in the password field
+    - Click "Login"
+
+tests:
+  - id: TC-001
+    title: Valid login
+    priority: high
+    data:
+      rows:
+        - { email: user@example.com, firstName: Dana }
+    steps:
+      - Navigate to the login page
+      - use: login
+      - step: Open the profile menu
+        expect: The user name "{{firstName}}" is displayed
+
+  - id: TC-002
+    title: Login is rejected for invalid emails
+    priority: medium
+    data:
+      fake: { kind: negative, rows: 8, describe: "invalid email addresses and boundary lengths" }
+    steps:
+      - Navigate to the login page
+      - Enter "{{email}}" in the email field
+      - step: Click "Login"
+        expect: An error message is displayed under the email field

@@ -1,0 +1,282 @@
+{
+  "version": 1,
+  "steps": {
+    "26ac0108042a": {
+      "actions": [
+        {
+          "type": "expect",
+          "kind": "textVisible",
+          "value": "{{todo}}"
+        }
+      ],
+      "compiledAt": "2026-12-06T10:30:35.141Z"
+    },
+    "5f3f7bddde20": {
+      "actions": [
+        {
+          "type": "fill",
+          "target": {
+            "primary": {
+              "by": "role",
+              "role": "textbox",
+              "name": "New Todo Input"
+            },
+            "fallbacks": [
+              {
+                "by": "testid",
+                "id": "text-input"
+              },
+              {
+                "by": "label",
+                "text": "New Todo Input",
+                "exact": true
+              },
+              {
+                "by": "placeholder",
+                "text": "What needs to be done?"
+              }
+            ]
+          },
+          "value": "{{todo}}"
+        }
+      ],
+      "model": "gemini:gemini-2.5-flash",
+      "compiledAt": "2026-12-06T10:30:34.157Z"
+    },
+    "7915b03c88c1": {
+      "actions": [
+        {
+          "type": "press",
+          "target": {
+            "primary": {
+              "by": "role",
+              "role": "textbox",
+              "name": "New Todo Input"
+            },
+            "fallbacks": [
+              {
+                "by": "testid",
+                "id": "text-input"
+              },
+              {
+                "by": "label",
+                "text": "New Todo Input",
+                "exact": true
+              },
+              {
+                "by": "placeholder",
+                "text": "What needs to be done?"
+              }
+            ]
+          },
+          "key": "Enter"
+        }
+      ],
+      "model": "gemini:gemini-2.5-flash",
+      "compiledAt": "2026-12-06T10:33:09.388Z"
+    },
+    "84011323bd3b": {
+      "actions": [
+        {
+          "type": "fill",
+          "target": {
+            "primary": {
+              "by": "role",
+              "role": "textbox",
+              "name": "New Todo Input"
+            },
+            "fallbacks": [
+              {
+                "by": "testid",
+                "id": "text-input"
+              },
+              {
+                "by": "label",
+                "text": "New Todo Input",
+                "exact": true
+              },
+              {
+                "by": "placeholder",
+                "text": "What needs to be done?"
+              }
+            ]
+          },
+          "value": "Walk the dog"
+        },
+        {
+          "type": "press",
+          "target": {
+            "primary": {
+              "by": "role",
+              "role": "textbox",
+              "name": "New Todo Input"
+            },
+            "fallbacks": [
+              {
+                "by": "testid",
+                "id": "text-input"
+              },
+              {
+                "by": "label",
+                "text": "New Todo Input",
+                "exact": true
+              },
+              {
+                "by": "placeholder",
+                "text": "What needs to be done?"
+              }
+            ]
+          },
+          "key": "Enter"
+        }
+      ],
+      "model": "gemini:gemini-2.5-flash",
+      "compiledAt": "2026-12-06T10:33:05.581Z"
+    },
+    "994835b8cae7": {
+      "actions": [
+        {
+          "type": "fill",
+          "target": {
+            "primary": {
+              "by": "role",
+              "role": "textbox",
+              "name": "New Todo Input"
+            },
+            "fallbacks": [
+              {
+                "by": "testid",
+                "id": "text-input"
+              },
+              {
+                "by": "label",
+                "text": "New Todo Input",
+                "exact": true
+              },
+              {
+                "by": "placeholder",
+                "text": "What needs to be done?"
+              }
+            ]
+          },
+          "value": "Read a book"
+        },
+        {
+          "type": "press",
+          "target": {
+            "primary": {
+              "by": "role",
+              "role": "textbox",
+              "name": "New Todo Input"
+            },
+            "fallbacks": [
+              {
+                "by": "testid",
+                "id": "text-input"
+              },
+              {
+                "by": "label",
+                "text": "New Todo Input",
+                "exact": true
+              },
+              {
+                "by": "placeholder",
+                "text": "What needs to be done?"
+              }
+            ]
+          },
+          "key": "Enter"
+        }
+      ],
+      "model": "gemini:gemini-2.5-flash",
+      "compiledAt": "2026-12-06T10:33:07.321Z"
+    },
+    "a4e65298e622": {
+      "actions": [
+        {
+          "type": "goto",
+          "url": "https://todomvc.com/examples/react/dist/"
+        }
+      ],
+      "compiledAt": "2026-12-06T10:33:04.507Z"
+    },
+    "cb552d7c31a0": {
+      "actions": [
+        {
+          "type": "click",
+          "target": {
+            "primary": {
+              "by": "role",
+              "role": "link",
+              "name": "Active"
+            },
+            "fallbacks": [
+              {
+                "by": "text",
+                "text": "Active",
+                "exact": true
+              }
+            ]
+          }
+        },
+        {
+          "type": "expect",
+          "kind": "textVisible",
+          "value": "Read a book"
+        },
+        {
+          "type": "expect",
+          "kind": "textHidden",
+          "value": "Walk the dog"
+        }
+      ],
+      "compiledAt": "2026-12-06T10:33:13.113Z"
+    },
+    "d417d4182425": {
+      "actions": [
+        {
+          "type": "click",
+          "target": {
+            "primary": {
+              "by": "testid",
+              "id": "todo-item-toggle"
+            },
+            "fallbacks": []
+          }
+        },
+        {
+          "type": "expect",
+          "kind": "text",
+          "target": {
+            "primary": {
+              "by": "text",
+              "text": "0 items left!",
+              "exact": true
+            },
+            "fallbacks": []
+          },
+          "value": "0 items left!"
+        }
+      ],
+      "model": "gemini:gemini-2.5-flash",
+      "compiledAt": "2026-12-06T10:30:40.406Z"
+    },
+    "d53ba54fd22e": {
+      "actions": [
+        {
+          "type": "check",
+          "target": {
+            "primary": {
+              "by": "testid",
+              "id": "todo-item-toggle",
+              "nth": 0
+            },
+            "fallbacks": []
+          }
+        }
+      ],
+      "model": "gemini:gemini-2.5-flash",
+      "compiledAt": "2026-12-06T10:33:12.849Z"
+    }
+  }
+}

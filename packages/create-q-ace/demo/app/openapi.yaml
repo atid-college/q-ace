@@ -1,0 +1,250 @@
+openapi: 3.0.0
+info:
+  title: Demo shop
+  version: "1.0"
+  description: |
+    The JSON API of the Ember & Oak demo shop. It uses the same cookies as the web pages.
+
+    Sign in with POST /api/login (any email, password demo123). Operations that need a signed-in customer
+    send the cookie "session=ember-session-7f3a"; tests drafted by "q-ace from-openapi" read it from API_KEY, so set
+    API_KEY=ember-session-7f3a in .env (and API_PASSWORD=demo123 when you also write the operations that change data).
+
+    An order needs a cart with products, so POST /api/orders has no ready example: add a product first.
+    Valid payment details: Dana Levi, 4242 4242 4242 4242, 12/30, 123.
+servers: [{ url: "http://127.0.0.1:4817" }]
+security: [{ session: [] }]
+tags:
+  - { name: products }
+  - { name: session }
+  - { name: cart }
+  - { name: orders }
+
+paths:
+  /api/products:
+    get:
+      operationId: listProducts
+      summary: The products and the delivery rules
+      tags: [products]
+      security: []
+      responses:
+        "200":
+          description: The same data the pages show
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [products, deliveryFee, freeDeliveryOver]
+                properties:
+                  products:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, name, price]
+                      properties:
+                        id: { type: integer }
+                        name: { type: string }
+                        price: { type: number }
+                  deliveryFee: { type: number }
+                  freeDeliveryOver: { type: number }
+
+  /api/login:
+    post:
+      operationId: login
+      summary: Sign in and start with an empty cart
+      tags: [session]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email, example: dana@example.com }
+                password: { type: string }
+      responses:
+        "200":
+          description: Signed in, the session cookie is set
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [email]
+                properties:
+                  email: { type: string }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /api/logout:
+    post:
+      operationId: logout
+      summary: Sign out and empty the cart
+      tags: [session]
+      responses:
+        "204": { description: Signed out }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /api/cart:
+    get:
+      operationId: getCart
+      summary: The cart with its amounts
+      tags: [cart]
+      responses:
+        "200": { $ref: "#/components/responses/Cart" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /api/cart/items:
+    post:
+      operationId: addItem
+      summary: Add a product (at most 10 of each)
+      tags: [cart]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [productId]
+              properties:
+                productId: { type: integer, minimum: 1, maximum: 6, example: 1 }
+                quantity: { type: integer, minimum: 1, maximum: 10, default: 1 }
+      responses:
+        "200": { $ref: "#/components/responses/Cart" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/cart/items/{productId}:
+    parameters:
+      - { name: productId, in: path, required: true, schema: { type: integer, minimum: 1, maximum: 6 }, example: 1 }
+    put:
+      operationId: setQuantity
+      summary: Set the quantity of a product
+      tags: [cart]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [quantity]
+              properties:
+                quantity: { type: integer, minimum: 1, maximum: 10, example: 2 }
+      responses:
+        "200": { $ref: "#/components/responses/Cart" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      operationId: removeItem
+      summary: Remove a product from the cart
+      tags: [cart]
+      responses:
+        "200": { $ref: "#/components/responses/Cart" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/cart/coupon:
+    put:
+      operationId: applyCoupon
+      summary: Apply a coupon
+      tags: [cart]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code: { type: string, example: WELCOME10 }
+      responses:
+        "200": { $ref: "#/components/responses/Cart" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+    delete:
+      operationId: clearCoupon
+      summary: Remove the coupon
+      tags: [cart]
+      responses:
+        "200": { $ref: "#/components/responses/Cart" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /api/orders:
+    post:
+      operationId: placeOrder
+      summary: Pay for the cart (pretend, nothing is charged)
+      tags: [orders]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, number, expiry, cvv]
+              properties:
+                name: { type: string }
+                number: { type: string, description: 16 digits, spaces are ignored }
+                expiry: { type: string, description: MM/YY }
+                cvv: { type: string, description: 3 digits }
+      responses:
+        "201":
+          description: Ordered, the cart is emptied
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [order, total]
+                properties:
+                  order: { type: string, pattern: "^EO-\\d{6}$" }
+                  total: { type: number }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "409":
+          description: The cart is empty
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+
+components:
+  securitySchemes:
+    session: { type: apiKey, in: cookie, name: session }
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+    Cart:
+      type: object
+      required: [items, count, coupon, itemsTotal, discount, delivery, total]
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required: [productId, name, price, quantity, lineTotal]
+            properties:
+              productId: { type: integer }
+              name: { type: string }
+              price: { type: number }
+              quantity: { type: integer }
+              lineTotal: { type: number }
+        count: { type: integer, description: Total number of units }
+        coupon: { type: string, nullable: true }
+        itemsTotal: { type: number }
+        discount: { type: number }
+        delivery: { type: number, description: 5, or 0 when the items are worth more than 40 }
+        total: { type: number }
+  responses:
+    Cart:
+      description: The cart
+      content: { application/json: { schema: { $ref: "#/components/schemas/Cart" } } }
+    BadRequest:
+      description: The request is not valid
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    Unauthorized:
+      description: Not signed in, or wrong email or password
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    NotFound:
+      description: No such product
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }

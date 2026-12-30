@@ -1,0 +1,6 @@
+{
+  "suitesDir": "suites",
+  "outDir": "tests/generated",
+  "lockFile": "q-ace.lock.json",
+  "codeStyle": "pom"
+}

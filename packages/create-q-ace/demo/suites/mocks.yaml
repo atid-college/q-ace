@@ -1,0 +1,11 @@
+suite: Mocks
+baseURL: http://127.0.0.1:4817
+mocks:
+  - { method: GET, url: /cart, status: 200, body: "Mocked cart" }
+
+tests:
+  - id: MOCK-001
+    title: The cart is replaced by a mock
+    steps:
+      - Navigate to /cart
+      - expect: The text "Mocked cart" is displayed

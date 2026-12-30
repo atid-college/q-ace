@@ -1,0 +1,193 @@
+{
+  "version": 1,
+  "steps": {
+    "45c7f861656e": {
+      "actions": [
+        {
+          "type": "fill",
+          "target": {
+            "primary": {
+              "by": "role",
+              "role": "textbox",
+              "name": "Password"
+            },
+            "fallbacks": [
+              {
+                "by": "label",
+                "text": "Password",
+                "exact": true
+              }
+            ],
+            "page": "/login"
+          },
+          "value": "demo123"
+        }
+      ],
+      "compiledAt": "2026-12-07T09:43:37.531Z"
+    },
+    "5fb17dfac4d0": {
+      "actions": [
+        {
+          "type": "fill",
+          "target": {
+            "primary": {
+              "by": "role",
+              "role": "textbox",
+              "name": "Password"
+            },
+            "fallbacks": [
+              {
+                "by": "label",
+                "text": "Password",
+                "exact": true
+              }
+            ],
+            "page": "/login"
+          },
+          "value": "wrong"
+        }
+      ],
+      "compiledAt": "2026-12-07T09:43:38.580Z"
+    },
+    "662f49eed257": {
+      "actions": [
+        {
+          "type": "click",
+          "target": {
+            "primary": {
+              "by": "role",
+              "role": "button",
+              "name": "Log in"
+            },
+            "fallbacks": [
+              {
+                "by": "text",
+                "text": "Log in",
+                "exact": true
+              }
+            ],
+            "page": "/login"
+          }
+        }
+      ],
+      "compiledAt": "2026-12-07T09:43:37.751Z"
+    },
+    "8ca8f8cdc35a": {
+      "actions": [
+        {
+          "type": "click",
+          "target": {
+            "primary": {
+              "by": "role",
+              "role": "button",
+              "name": "Log in"
+            },
+            "fallbacks": [
+              {
+                "by": "text",
+                "text": "Log in",
+                "exact": true
+              }
+            ],
+            "page": "/login"
+          }
+        },
+        {
+          "type": "expect",
+          "kind": "textVisible",
+          "value": "Wrong email or password"
+        }
+      ],
+      "compiledAt": "2026-12-07T09:43:38.822Z"
+    },
+    "95841c7e428c": {
+      "actions": [
+        {
+          "type": "goto",
+          "url": "/login"
+        }
+      ],
+      "compiledAt": "2026-12-07T09:43:37.052Z"
+    },
+    "9c038a6f064c": {
+      "actions": [
+        {
+          "type": "click",
+          "target": {
+            "primary": {
+              "by": "role",
+              "role": "link",
+              "name": "Continue shopping"
+            },
+            "fallbacks": [
+              {
+                "by": "text",
+                "text": "Continue shopping",
+                "exact": true
+              }
+            ],
+            "page": "/cart"
+          }
+        },
+        {
+          "type": "expect",
+          "kind": "textVisible",
+          "value": "Tea"
+        }
+      ],
+      "compiledAt": "2026-12-07T09:43:38.284Z"
+    },
+    "aa01e33f99c5": {
+      "actions": [
+        {
+          "type": "click",
+          "target": {
+            "primary": {
+              "by": "role",
+              "role": "link",
+              "name": "Add Coffee"
+            },
+            "fallbacks": [
+              {
+                "by": "text",
+                "text": "Add Coffee",
+                "exact": true
+              }
+            ],
+            "page": "/products"
+          }
+        },
+        {
+          "type": "expect",
+          "kind": "textVisible",
+          "value": "Coffee was added to your cart"
+        }
+      ],
+      "compiledAt": "2026-12-07T09:43:38.028Z"
+    },
+    "fdc1a18b2481": {
+      "actions": [
+        {
+          "type": "fill",
+          "target": {
+            "primary": {
+              "by": "role",
+              "role": "textbox",
+              "name": "Email"
+            },
+            "fallbacks": [
+              {
+                "by": "label",
+                "text": "Email",
+                "exact": true
+              }
+            ],
+            "page": "/login"
+          },
+          "value": "dana@example.com"
+        }
+      ],
+      "compiledAt": "2026-12-07T09:43:37.327Z"
+    }
+  }
+}

@@ -1,0 +1,5 @@
+ID,Title,Step,Expected,Priority,Tags
+CSV-001,Login,Navigate to /login,,high,smoke
+CSV-001,,"Enter ""dana@example.com"" in the email field",,,
+CSV-001,,"Enter ""demo123"" in the password field",,,
+CSV-001,,"Click ""Log in""","The text ""Coffee"" is displayed",,

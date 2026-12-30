@@ -1,0 +1,11 @@
+Test ID,Test Name,Steps,Expected Result,Priority,Labels,Preconditions
+EO-101,Sign in,Open the login page,,High,smoke,The user has the demo password
+EO-101,,Type dana@example.com in the Email field,,,,
+EO-101,,Type the password in the Password field,,,,
+EO-101,,Press Log in,The Products page is displayed,,,
+EO-102,Wrong password is rejected,Open the login page,,Medium,negative,
+EO-102,,Type dana@example.com in the Email field,,,,
+EO-102,,Type wrong-password in the Password field,,,,
+EO-102,,Press Log in,The message Wrong email or password is displayed,,,
+EO-103,Add Coffee to the cart,Sign in,,Urgent,smoke,Signed in
+EO-103,,Click Add Coffee,The message Coffee was added to your cart is displayed,,,

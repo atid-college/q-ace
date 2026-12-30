@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Q-Ace setup</title>
+<!-- Standalone on purpose: the wizard runs before anything is built, so it cannot use the UI's Tailwind or locale files. -->
+<style>
+  :root { --bg: #f8fafc; --card: #fff; --text: #0f172a; --muted: #64748b; --line: #e2e8f0; --accent: #4f46e5; --warn: #b45309; --bad: #b91c1c; --soft: #f1f5f9; color-scheme: light; }
+  :root.dark { --bg: #020617; --card: #1e293b; --text: #f1f5f9; --muted: #94a3b8; --line: #334155; --accent: #6366f1; --warn: #fbbf24; --bad: #f87171; --soft: #0f172a; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 1rem; background: var(--bg); color: var(--text); font: 15px/1.5 ui-sans-serif, system-ui, "Segoe UI", Arial, sans-serif; }
+  main { width: 100%; max-width: 40rem; background: var(--card); border: 1px solid var(--line); border-radius: 1rem; padding: 1.75rem; box-shadow: 0 20px 40px rgb(15 23 42 / .12); }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  h1 { margin: 0; font-size: 1.35rem; } h2 { margin: 0 0 .5rem; font-size: 1.05rem; }
+  .tools { display: flex; gap: .5rem; }
+  ol.steps { display: flex; gap: .5rem; list-style: none; padding: 0; margin: 1.25rem 0; }
+  ol.steps li { flex: 1; border-block-start: 3px solid var(--line); padding-block-start: .35rem; font-size: .8rem; color: var(--muted); }
+  ol.steps li.on { border-color: var(--accent); color: var(--text); font-weight: 600; }
+  p { margin: .4rem 0; } .muted { color: var(--muted); font-size: .85rem; } .warn { color: var(--warn); font-size: .85rem; } .bad { color: var(--bad); }
+  input[type=text], select { width: 100%; padding: .5rem .7rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--card); color: inherit; font: inherit; }
+  button { padding: .45rem 1rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--card); color: inherit; font: inherit; font-size: .9rem; font-weight: 500; cursor: pointer; white-space: nowrap; }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button:disabled { opacity: .5; cursor: default; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .row { display: flex; gap: .5rem; }
+  label.choice { display: flex; gap: .6rem; align-items: baseline; padding: .5rem .7rem; border: 1px solid var(--line); border-radius: .5rem; margin-block: .4rem; cursor: pointer; }
+  label.sub { margin-inline-start: 1.75rem; } label.sub:has(:disabled) { opacity: .5; cursor: default; }
+  label.field { display: block; margin-block-start: 1rem; }
+  footer { display: flex; justify-content: flex-end; gap: .5rem; margin-block-start: 1.5rem; flex-wrap: wrap; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: .3rem 1rem; margin: 0; } dt { color: var(--muted); } dd { margin: 0; overflow-wrap: anywhere; }
+  .ltr { direction: ltr; unicode-bidi: isolate; text-align: start; }
+  code.path { display: block; overflow-wrap: anywhere; text-align: left; background: var(--soft); border-radius: .4rem; padding: .35rem .6rem; font-size: .85rem; }
+  .bar { height: .5rem; border-radius: 1rem; background: var(--line); overflow: hidden; margin-block: .75rem; }
+  .bar span { display: block; height: 100%; background: var(--accent); transition: width .4s; }
+  ul.progress { list-style: none; padding: 0; } ul.progress li { padding-block: .15rem; color: var(--muted); } ul.progress li.now { color: var(--text); font-weight: 600; } ul.progress li.past { color: var(--text); }
+  pre { direction: ltr; text-align: left; max-height: 12rem; overflow: auto; background: var(--soft); border-radius: .5rem; padding: .6rem .75rem; font-size: .75rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+  summary { cursor: pointer; font-size: .85rem; color: var(--muted); }
+  dialog { width: min(34rem, 94vw); border: 1px solid var(--line); border-radius: .9rem; background: var(--card); color: var(--text); padding: 1.25rem; }
+  dialog::backdrop { background: rgb(2 6 23 / .55); }
+  ul.folders { list-style: none; margin: .75rem 0 0; padding: .25rem; height: 16rem; overflow: auto; border: 1px solid var(--line); border-radius: .5rem; }
+  ul.folders button { width: 100%; border: 0; background: none; text-align: start; overflow: hidden; text-overflow: ellipsis; }
+  ul.folders button:hover { background: var(--soft); }
+  .drives { display: flex; flex-wrap: wrap; gap: .35rem; margin-block-start: .6rem; }
+  @media (max-width: 30rem) { ol.steps li { font-size: .7rem; } .row { flex-wrap: wrap; } }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<dialog id="browse"></dialog>
+<script type="module">
+const TEXT = {
+  en: {
+    title: 'Q-Ace setup', other: 'עברית', theme: 'Light / dark',
+    s1: 'Folder', s2: 'Options', s3: 'Install', s4: 'Done',
+    folderTitle: 'Where should the project be?', folderHelp: 'A folder for your tests. It is created if it does not exist.', folder: 'Project folder', browse: 'Browse…',
+    kindNew: 'A new project will be created.', kindUpdate: 'This folder already has Q-Ace: it will be updated. Your files are not overwritten.', kindFiles: 'This folder already has files. They are kept; Q-Ace adds its own beside them.',
+    optionsTitle: 'What to install', browsers: 'Browsers', bChromium: 'Chromium only (recommended)', bAll: 'Chromium, Firefox and WebKit', bNone: 'None now (download later)',
+    demo: 'Copy the demo shop app (a small website to test)', examples: 'Also add ready-made example tests for it', agent: 'Compile with your own coding agent, without an API key (optional)', noAgent: 'No',
+    summaryTitle: 'Ready to install', yes: 'Yes', no: 'No', internet: 'Needs an internet connection. It can take a few minutes.',
+    running: 'Installing…', p1: 'Preparing the Q-Ace packages', p2: 'Installing into the project', p3: 'Downloading browsers', p4: 'Creating the project files', details: 'Details',
+    failed: 'The installation did not finish', retry: 'Try again',
+    doneTitle: 'Q-Ace is ready', doneProject: 'Your project:', doneAgain: 'To open Q-Ace another day, double-click q-ace-ui.bat in that folder (macOS / Linux: ./q-ace-ui.sh).', doneKey: 'To compile with an LLM, add your API key under Settings. Running tests needs no key.', doneDemo: 'Before compiling tests against the demo shop, start demo-app.bat (./demo-app.sh) in the project folder.', doneKeep: 'Keep the setup (terminal) window open while you work; closing it stops Q-Ace.',
+    openUi: 'Open Q-Ace', opening: 'Opening…', finish: 'Close setup', closed: 'Setup is closed. You can close this tab.',
+    back: 'Back', next: 'Next', install: 'Install', cancel: 'Cancel', up: 'Up', choose: 'Choose this folder', newName: 'Name of a new folder inside it (optional)', browseTitle: 'Choose a folder', empty: 'No folders here.',
+    lost: 'The setup window was closed, so setup cannot continue. Start setup again.',
+  },
+  he: {
+    title: 'התקנת Q-Ace', other: 'English', theme: 'בהיר / כהה',
+    s1: 'תיקייה', s2: 'אפשרויות', s3: 'התקנה', s4: 'סיום',
+    folderTitle: 'איפה יהיה הפרויקט?', folderHelp: 'תיקייה לבדיקות שלך. אם היא לא קיימת, היא תיווצר.', folder: 'תיקיית הפרויקט', browse: 'עיון…',
+    kindNew: 'ייווצר פרויקט חדש.', kindUpdate: 'בתיקייה כבר יש Q-Ace: היא תעודכן. הקבצים שלך לא יידרסו.', kindFiles: 'בתיקייה כבר יש קבצים. הם יישמרו, ו-Q-Ace יוסיף את שלו לצידם.',
+    optionsTitle: 'מה להתקין', browsers: 'דפדפנים', bChromium: 'רק Chromium (מומלץ)', bAll: 'Chromium, Firefox ו-WebKit', bNone: 'בלי כרגע (הורדה בהמשך)',
+    demo: 'להעתיק את אפליקציית ההדגמה (אתר בית קפה לבדיקה)', examples: 'להוסיף גם בדיקות מוכנות לדוגמה', agent: 'קומפילציה עם סוכן קוד משלך, בלי מפתח API (לא חובה)', noAgent: 'לא',
+    summaryTitle: 'מוכן להתקנה', yes: 'כן', no: 'לא', internet: 'נדרש חיבור לאינטרנט. זה יכול לקחת כמה דקות.',
+    running: 'מתקין…', p1: 'הכנת חבילות Q-Ace', p2: 'התקנה בתוך הפרויקט', p3: 'הורדת דפדפנים', p4: 'יצירת קובצי הפרויקט', details: 'פרטים',
+    failed: 'ההתקנה לא הסתיימה', retry: 'ניסיון חוזר',
+    doneTitle: 'הכלי Q-Ace מוכן', doneProject: 'הפרויקט שלך:', doneAgain: 'לפתיחת Q-Ace בפעם אחרת לוחצים פעמיים על ⁦q-ace-ui.bat⁩ שבתיקייה (ב-macOS וב-Linux: ⁦./q-ace-ui.sh⁩).', doneKey: 'לקומפילציה עם LLM מוסיפים מפתח API במסך ההגדרות. להרצת בדיקות לא צריך מפתח.', doneDemo: 'לפני קומפילציה של בדיקות מול אתר ההדגמה מפעילים את ⁦demo-app.bat⁩ (⁦./demo-app.sh⁩) שבתיקיית הפרויקט.', doneKeep: 'השאירו את חלון ההתקנה (הטרמינל) פתוח בזמן העבודה; סגירה שלו עוצרת את Q-Ace.',
+    openUi: 'פתיחת Q-Ace', opening: 'פותח…', finish: 'סגירת ההתקנה', closed: 'ההתקנה נסגרה. אפשר לסגור את הלשונית.',
+    back: 'חזרה', next: 'המשך', install: 'התקנה', cancel: 'ביטול', up: 'למעלה', choose: 'בחירת התיקייה', newName: 'שם לתיקייה חדשה בתוכה (לא חובה)', browseTitle: 'בחירת תיקייה', empty: 'אין כאן תיקיות.',
+    lost: 'חלון ההתקנה נסגר ולכן אי אפשר להמשיך. הפעילו את ההתקנה מחדש.',
+  },
+};
+
+const token = new URLSearchParams(location.search).get('token');
+const app = document.getElementById('app');
+const dialog = document.getElementById('browse');
+const choices = { dir: '', browsers: 'chromium', demo: false, examples: false, agent: '' };
+let info = { hasDemo: false, agents: [] };
+let lang = (navigator.language || '').startsWith('he') ? 'he' : 'en';
+let page = 'folder';
+let folder = null; // the answer of /api/check for the chosen folder
+let status = null;
+let error = '';
+let showLog = false;
+let busy = false;
+
+const t = (key) => TEXT[lang][key];
+
+// All text goes in as text nodes: folder names and command output cannot inject markup.
+function h(tag, attrs = {}, ...children) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === undefined || v === false || v === null) continue;
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'value') el.value = v;
+    else if (k === 'checked' || k === 'disabled' || k === 'selected' || k === 'open') el[k] = Boolean(v);
+    else el.setAttribute(k === 'cls' ? 'class' : k, v === true ? '' : v);
+  }
+  el.append(...children.flat().filter((c) => c !== null && c !== undefined && c !== false));
+  return el;
+}
+
+async function api(path, body) {
+  let res;
+  try {
+    res = await fetch(path, { method: body ? 'POST' : 'GET', headers: { 'x-token': token }, body: body ? JSON.stringify(body) : undefined });
+  } catch {
+    throw new Error(t('lost'));
+  }
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error);
+  return data;
+}
+
+const button = (label, onclick, attrs = {}) => h('button', { type: 'button', onclick, ...attrs }, label);
+const errorLine = () => (error ? h('p', { cls: 'bad', role: 'alert' }, error) : null);
+
+function go(next) {
+  page = next;
+  error = '';
+  render();
+  app.querySelector('footer .primary, input')?.focus();
+}
+
+function pageFolder() {
+  const input = h('input', { type: 'text', id: 'dir', cls: 'ltr', dir: 'ltr', value: choices.dir, autocomplete: 'off', spellcheck: 'false', oninput: () => { choices.dir = input.value; }, onkeydown: (e) => { if (e.key === 'Enter') next(); } });
+  const next = async () => {
+    try {
+      folder = await api('/api/check', { dir: choices.dir });
+      choices.dir = folder.dir;
+      go('options');
+    } catch (e) {
+      error = e.message;
+      render();
+    }
+  };
+  return {
+    body: [h('h2', {}, t('folderTitle')), h('p', { cls: 'muted' }, t('folderHelp')), h('label', { cls: 'field', for: 'dir' }, t('folder')), h('div', { cls: 'row' }, input, button(t('browse'), browse)), errorLine()],
+    buttons: [button(t('next'), next, { cls: 'primary' })],
+  };
+}
+
+function pageOptions() {
+  const radio = (value, label) => h('label', { cls: 'choice' }, h('input', { type: 'radio', name: 'browsers', checked: choices.browsers === value, onchange: () => { choices.browsers = value; } }), label);
+  const agent = h('select', { id: 'agent', onchange: () => { choices.agent = agent.value; } }, h('option', { value: '' }, t('noAgent')), info.agents.map((a) => h('option', { value: a, selected: choices.agent === a }, { claude: 'Claude Code', codex: 'Codex', copilot: 'GitHub Copilot', cursor: 'Cursor' }[a] ?? a)));
+  const examples = h('input', { type: 'checkbox', checked: choices.examples, disabled: !choices.demo, onchange: () => { choices.examples = examples.checked; } });
+  return {
+    body: [
+      h('h2', {}, t('optionsTitle')),
+      h('p', { cls: folder.kind === 'new' ? 'muted' : 'warn' }, t({ new: 'kindNew', update: 'kindUpdate', files: 'kindFiles' }[folder.kind])),
+      h('p', {}, t('browsers')),
+      radio('chromium', t('bChromium')), radio('all', t('bAll')), radio('none', t('bNone')),
+      info.hasDemo ? h('label', { cls: 'choice' }, h('input', { type: 'checkbox', checked: choices.demo, onchange: (e) => { choices.demo = e.target.checked; if (!choices.demo) choices.examples = false; examples.disabled = !choices.demo; examples.checked = choices.examples; } }), t('demo')) : null,
+      info.hasDemo ? h('label', { cls: 'choice sub' }, examples, t('examples')) : null,
+      h('label', { cls: 'field', for: 'agent' }, t('agent')), agent,
+    ],
+    buttons: [button(t('back'), () => go('folder')), button(t('next'), () => go('summary'), { cls: 'primary' })],
+  };
+}
+
+function pageSummary() {
+  const row = (k, v, ltr) => [h('dt', {}, k), h('dd', ltr ? { cls: 'ltr', dir: 'ltr' } : {}, v)];
+  const install = async () => {
+    if (busy) return;
+    busy = true;
+    try {
+      await api('/api/install', choices);
+      status = { state: 'running', step: 0, log: [] };
+      go('progress');
+      poll();
+    } catch (e) {
+      error = e.message;
+      render();
+    }
+    busy = false;
+  };
+  return {
+    body: [
+      h('h2', {}, t('summaryTitle')),
+      h('dl', {},
+        row(t('folder'), choices.dir, true),
+        row(t('browsers'), t({ chromium: 'bChromium', all: 'bAll', none: 'bNone' }[choices.browsers])),
+        info.hasDemo ? row(t('demo'), t(choices.demo ? 'yes' : 'no')) : null,
+        info.hasDemo ? row(t('examples'), t(choices.examples ? 'yes' : 'no')) : null,
+        choices.agent ? row('MCP', choices.agent, true) : null,
+      ),
+      h('p', { cls: 'muted' }, t('internet')),
+      errorLine(),
+    ],
+    buttons: [button(t('back'), () => go('options')), button(t('install'), install, { cls: 'primary' })],
+  };
+}
+
+function pageProgress() {
+  const failed = status.state === 'error';
+  const bar = h('span');
+  bar.style.width = Math.round(((status.step + 0.5) / 4) * 100) + '%';
+  const log = h('pre', {}, status.log.join('\n'));
+  const details = h('details', { open: showLog || failed, ontoggle: (e) => { if (!failed) showLog = e.target.open; log.scrollTop = log.scrollHeight; } }, h('summary', {}, t('details')), log);
+  queueMicrotask(() => { log.scrollTop = log.scrollHeight; });
+  return {
+    body: [
+      h('h2', { cls: failed ? 'bad' : '' }, t(failed ? 'failed' : 'running')),
+      failed ? h('p', { cls: 'bad', role: 'alert' }, status.error) : h('div', { cls: 'bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '4', 'aria-valuenow': String(status.step) }, bar),
+      h('ul', { cls: 'progress', 'aria-live': 'polite' }, ['p1', 'p2', 'p3', 'p4'].map((k, i) => h('li', { cls: i < status.step ? 'past' : i === status.step ? 'now' : '' }, (i < status.step ? '✓ ' : i === status.step ? (failed ? '✗ ' : '▸ ') : '· ') + t(k)))),
+      status.log.length ? details : null,
+      errorLine(),
+    ],
+    buttons: failed ? [button(t('back'), () => go('folder')), button(t('retry'), () => go(folder ? 'summary' : 'folder'), { cls: 'primary' })] : [],
+  };
+}
+
+function pageDone() {
+  const openUi = async () => {
+    if (busy) return;
+    busy = true;
+    render();
+    try {
+      location.href = (await api('/api/open-ui', {})).url;
+    } catch (e) {
+      error = e.message;
+      busy = false;
+      render();
+    }
+  };
+  const finish = async () => {
+    try {
+      await api('/api/quit', {});
+      go('closed');
+    } catch (e) {
+      error = e.message;
+      render();
+    }
+  };
+  return {
+    body: [h('h2', {}, t('doneTitle')), h('p', {}, t('doneProject')), h('code', { cls: 'ltr path', dir: 'ltr' }, status.dir), h('p', {}, t('doneKey')), status.demo ? h('p', {}, t('doneDemo')) : null, h('p', { cls: 'muted' }, t('doneAgain')), h('p', { cls: 'muted' }, t('doneKeep')), errorLine()],
+    buttons: [button(t('finish'), finish, { disabled: busy }), button(t(busy ? 'opening' : 'openUi'), openUi, { cls: 'primary', disabled: busy })],
+  };
+}
+
+const PAGES = { folder: pageFolder, options: pageOptions, summary: pageSummary, progress: pageProgress, done: pageDone, closed: () => ({ body: [h('p', {}, t('closed'))], buttons: [] }) };
+
+function render() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'he' ? 'rtl' : 'ltr';
+  document.title = t('title');
+  const { body, buttons } = PAGES[page]();
+  const at = { folder: 0, options: 1, summary: 2, progress: 2, done: 3, closed: 3 }[page];
+  app.replaceChildren(
+    h('header', {}, h('h1', {}, t('title')), h('div', { cls: 'tools' }, button(t('other'), () => { lang = lang === 'he' ? 'en' : 'he'; render(); }), button('◐', () => document.documentElement.classList.toggle('dark'), { title: t('theme'), 'aria-label': t('theme') }))),
+    h('ol', { cls: 'steps' }, ['s1', 's2', 's3', 's4'].map((k, i) => h('li', { cls: i <= at ? 'on' : '', 'aria-current': i === at ? 'step' : undefined }, t(k)))),
+    ...body.filter(Boolean),
+    h('footer', {}, buttons),
+  );
+}
+
+async function poll() {
+  let last = '';
+  for (;;) {
+    await new Promise((r) => setTimeout(r, 700));
+    try {
+      status = await api('/api/status');
+    } catch (e) {
+      error = e.message;
+      return render();
+    }
+    if (status.state === 'done') return go('done');
+    // Redraw only on news, so the Details box can be scrolled and read.
+    const now = JSON.stringify([status.state, status.step, status.log.length, status.log.at(-1)]);
+    if (now !== last) render();
+    last = now;
+    if (status.state === 'error') return;
+  }
+}
+
+/** The Browse window. A click outside it does nothing; Esc cancels (the browser's <dialog> behaviour). */
+async function browse() {
+  let here;
+  const name = h('input', { type: 'text', id: 'newname', autocomplete: 'off', dir: 'auto' });
+  const load = async (path) => {
+    try {
+      here = await api('/api/folders', { path });
+      draw('');
+    } catch (e) {
+      if (!here) return load(''); // the typed folder does not exist yet: start from the home folder
+      draw(e.message);
+    }
+  };
+  const draw = (problem) => {
+    const choose = () => {
+      const sub = name.value.trim();
+      const slash = here.path.includes('\\') ? '\\' : '/';
+      choices.dir = sub ? here.path.replace(/[\\/]$/, '') + slash + sub : here.path;
+      dialog.close();
+      go('folder');
+    };
+    dialog.dir = document.documentElement.dir;
+    dialog.replaceChildren(
+      h('h2', {}, t('browseTitle')),
+      h('p', { cls: 'ltr muted', dir: 'ltr' }, here.path),
+      here.drives.length > 1 ? h('div', { cls: 'drives' }, here.drives.map((d) => button(d, () => load(d), { dir: 'ltr' }))) : null,
+      h('ul', { cls: 'folders' }, here.folders.length ? here.folders.map((f) => h('li', {}, button(f.name, () => load(f.path), { dir: 'auto' }))) : h('li', { cls: 'muted' }, t('empty'))),
+      problem ? h('p', { cls: 'bad', role: 'alert' }, problem) : '',
+      h('label', { cls: 'field', for: 'newname' }, t('newName')), name,
+      h('footer', {}, button(t('up'), () => load(here.parent), { disabled: !here.parent }), button(t('cancel'), () => dialog.close()), button(t('choose'), choose, { cls: 'primary' })),
+    );
+  };
+  await load(choices.dir);
+  if (here && !dialog.open) dialog.showModal();
+}
+
+if (matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('dark');
+try {
+  info = await api('/api/info');
+  choices.dir = info.defaultDir;
+  if (info.task === 'idle') render();
+  else {
+    // The page was reloaded during or after an installation: show where it is.
+    status = await api('/api/status');
+    choices.dir = status.dir;
+    page = status.state === 'done' ? 'done' : 'progress';
+    render();
+    if (status.state === 'running') poll();
+  }
+} catch (e) {
+  app.replaceChildren(h('p', { cls: 'bad', role: 'alert' }, e.message));
+}
+</script>
+</body>
+</html>

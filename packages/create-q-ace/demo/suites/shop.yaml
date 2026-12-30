@@ -1,0 +1,134 @@
+# POM-lite example (see ../q-ace.config.json). Every step here is understood without an LLM.
+suite: Demo shop
+baseURL: http://127.0.0.1:4817
+tags: [demo]
+
+flows:
+  login:
+    - Navigate to /login
+    - Enter "dana@example.com" in the email field
+    - Enter "demo123" in the password field
+    - Click "Log in"
+
+tests:
+  - id: SHOP-001
+    title: Add a product to the cart
+    priority: high
+    steps:
+      - use: login
+      - step: Click "Add Coffee"
+        expect: The text "Coffee was added to your cart" is displayed
+      - step: Click "Continue shopping"
+        expect: The text "Tea" is displayed
+
+  - id: SHOP-002
+    title: A wrong password is rejected
+    steps:
+      - Navigate to /login
+      - Enter "dana@example.com" in the email field
+      - Enter "wrong" in the password field
+      - step: Click "Log in"
+        expect: The text "Wrong email or password" is displayed
+
+  - id: SHOP-003
+    title: Change the quantity and remove a product
+    steps:
+      - use: login
+      - Click "Add Coffee"
+      - step: Click "Increase Coffee"
+        expect: The text "Total $41" is displayed
+      - step: Click "Decrease Coffee"
+        expect: The text "Total $23" is displayed
+      - step: Click "Remove Coffee"
+        expect: The text "Your cart is empty" is displayed
+
+  - id: SHOP-004
+    title: Buy a product
+    priority: high
+    steps:
+      - use: login
+      - Click "Add Tea"
+      - step: Click "Proceed to payment"
+        expect: The text "Amount to pay $17" is displayed
+      - Enter "Dana Levi" in the name on card field
+      - Enter "4242 4242 4242 4242" in the card number field
+      - Enter "12/30" in the expiry field
+      - Enter "123" in the CVV field
+      - step: Click "Pay now"
+        expect: The text "Thank you for your purchase!" is displayed
+
+  - id: SHOP-005
+    title: A short card number is rejected
+    steps:
+      - use: login
+      - Click "Add Tea"
+      - Click "Proceed to payment"
+      - Enter "Dana Levi" in the name on card field
+      - Enter "1234" in the card number field
+      - step: Click "Pay now"
+        expect: The text "The card number must have 16 digits" is displayed
+
+  - id: SHOP-006
+    title: Delivery is free above 40 dollars
+    steps:
+      - use: login
+      - Click "Add Coffee"
+      - step: Click "Increase Coffee"
+        expect: The text "Delivery $5" is displayed
+      - step: Click "Increase Coffee"
+        expect:
+          - The text "Delivery free" is displayed
+          - The text "Total $54" is displayed
+
+  - id: SHOP-007
+    title: An order of exactly 40 dollars still pays delivery
+    steps:
+      - use: login
+      - Click "Add Espresso"
+      - Click "Continue shopping"
+      - Click "Add Matcha Latte"
+      - Click "Continue shopping"
+      - step: Click "Add Butter Croissant"
+        expect:
+          - The text "Items $40" is displayed
+          - The text "Delivery $5" is displayed
+          - The text "Total $45" is displayed
+
+  - id: SHOP-008
+    title: A coupon lowers the total
+    steps:
+      - use: login
+      - Click "Add Coffee"
+      - Enter "WELCOME10" in the coupon code field
+      - step: Click "Apply"
+        expect:
+          - The text "Discount -$1.80" is displayed
+          - The text "Total $21.20" is displayed
+
+  - id: SHOP-009
+    title: An unknown coupon is rejected
+    steps:
+      - use: login
+      - Click "Add Coffee"
+      - Enter "SAVE99" in the coupon code field
+      - step: Click "Apply"
+        expect: The text "This coupon is not valid" is displayed
+
+  - id: SHOP-010
+    title: Payment needs a signed-in user
+    steps:
+      - step: Navigate to /payment
+        expect:
+          - URL contains /login
+          - The text "Please sign in to continue" is displayed
+
+  - id: SHOP-011
+    title: The cart shows the price the API reports
+    steps:
+      - api:
+          url: /api/products
+          expect: { status: 200 }
+          save: { price: products.0.price }
+      - use: login
+      - step: Click "Add Coffee"
+        expect: The text "Items ${{price}}" is displayed

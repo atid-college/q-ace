@@ -1,0 +1,26 @@
+{
+  "name": "create-q-ace",
+  "version": "0.1.2",
+  "description": "Set up a Q-Ace test project: npm create q-ace@latest",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "bin": {
+    "create-q-ace": "setup.mjs"
+  },
+  "files": [
+    "setup.mjs",
+    "wizard.mjs",
+    "wizard.html",
+    "demo"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/atid-college/q-ace.git",
+    "directory": "packages/create-q-ace"
+  },
+  "homepage": "https://github.com/atid-college/q-ace#readme",
+  "bugs": "https://github.com/atid-college/q-ace/issues"
+}

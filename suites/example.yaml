@@ -1,0 +1,10 @@
+# Edit me, then run: q-ace compile && q-ace run
+suite: Example
+tags: [smoke]
+
+tests:
+  - id: TC-001
+    title: Home page opens
+    steps:
+      - Navigate to https://example.com
+      - expect: The text "documentation examples" is displayed

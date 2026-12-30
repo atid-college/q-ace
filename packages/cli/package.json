@@ -1,0 +1,48 @@
+{
+  "name": "@q-ace-dev/cli",
+  "version": "0.1.2",
+  "description": "Q-Ace CLI: compile human-readable YAML test cases into Playwright code with an LLM.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "bin": {
+    "q-ace": "dist/index.js"
+  },
+  "exports": {
+    "./runtime": {
+      "types": "./dist/runtime.d.ts",
+      "default": "./dist/runtime.js"
+    },
+    "./reporter": {
+      "types": "./dist/reporter.d.ts",
+      "default": "./dist/reporter.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "peerDependencies": {
+    "@playwright/test": "^1.65.0"
+  },
+  "dependencies": {
+    "@q-ace-dev/core": "0.1.2",
+    "@q-ace-dev/mcp": "0.1.2",
+    "@q-ace-dev/reporter": "0.1.2",
+    "@q-ace-dev/ui": "0.1.2",
+    "commander": "^15.1.0"
+  },
+  "optionalDependencies": {
+    "@faker-js/faker": "^10.6.0",
+    "read-excel-file": "^9.3.24",
+    "unpdf": "^2.2.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/atid-college/q-ace.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://github.com/atid-college/q-ace#readme",
+  "bugs": "https://github.com/atid-college/q-ace/issues"
+}

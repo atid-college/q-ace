@@ -1,0 +1,53 @@
+{
+  "name": "@q-ace-dev/core",
+  "version": "0.1.2",
+  "description": "Q-Ace core: YAML schema, step hashing, lock file, runtime helpers.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./runtime": {
+      "types": "./dist/runtime/index.d.ts",
+      "default": "./dist/runtime/index.js"
+    },
+    "./compile": {
+      "types": "./dist/compile/index.d.ts",
+      "default": "./dist/compile/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "schemas"
+  ],
+  "scripts": {
+    "schema": "node dist/gen-schema.js"
+  },
+  "dependencies": {
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "peerDependencies": {
+    "@playwright/test": "^1.65.0"
+  },
+  "peerDependenciesMeta": {
+    "@playwright/test": {
+      "optional": true
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/atid-college/q-ace.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/atid-college/q-ace#readme",
+  "bugs": "https://github.com/atid-college/q-ace/issues"
+}

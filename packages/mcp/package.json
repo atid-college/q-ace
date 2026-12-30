@@ -1,0 +1,35 @@
+{
+  "name": "@q-ace-dev/mcp",
+  "version": "0.1.2",
+  "description": "Q-Ace MCP server: lets your own coding agent (Claude Code, Codex, Copilot, Cursor) compile YAML test steps.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@q-ace-dev/core": "0.1.2"
+  },
+  "peerDependencies": {
+    "@playwright/test": "^1.65.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/atid-college/q-ace.git",
+    "directory": "packages/mcp"
+  },
+  "homepage": "https://github.com/atid-college/q-ace#readme",
+  "bugs": "https://github.com/atid-college/q-ace/issues"
+}

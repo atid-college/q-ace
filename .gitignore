@@ -1,0 +1,20 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.q-ace/
+test-results/
+playwright-report/
+blob-report/
+.env
+.env.*
+!.env.example
+.tmp-e2e*/
+
+# personal notes and pilot packages
+docs/progress.md
+docs/publishing.he.md
+release/
+
+# internal working documents
+CLAUDE.md
+docs/spec.md

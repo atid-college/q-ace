@@ -1,0 +1,33 @@
+# A real public app with no login: https://todomvc.com/examples/react/dist/
+# Mix of steps the deterministic parser handles and steps that need the LLM.
+suite: TodoMVC
+tags: [demo]
+
+tests:
+  - id: TODO-001
+    title: Add a todo and complete it
+    priority: high
+    data:
+      rows:
+        - { todo: Buy milk }
+    steps:
+      - Navigate to https://todomvc.com/examples/react/dist/
+      - Enter "{{todo}}" in the "What needs to be done?" field
+      - Press the Enter key to add the item
+      - expect: The text "{{todo}}" is displayed
+      - step: Mark the todo as completed
+        expect: The counter shows that 0 items are left
+
+  - id: TODO-002
+    title: Completed todos can be filtered
+    steps:
+      - Navigate to https://todomvc.com/examples/react/dist/
+      - Enter "Walk the dog" in the "What needs to be done?" field
+      - Press the Enter key to add the item
+      - Enter "Read a book" in the "What needs to be done?" field
+      - Press the Enter key to add the item
+      - Mark "Walk the dog" as completed
+      - step: Click "Active"
+        expect:
+          - The text "Read a book" is displayed
+          - The todo "Walk the dog" is not visible in the list

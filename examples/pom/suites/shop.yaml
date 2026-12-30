@@ -1,0 +1,31 @@
+# POM-lite example (see ../q-ace.config.json). Every step here is understood without an LLM.
+suite: Demo shop
+baseURL: http://127.0.0.1:4817
+tags: [demo]
+
+flows:
+  login:
+    - Navigate to /login
+    - Enter "dana@example.com" in the email field
+    - Enter "demo123" in the password field
+    - Click "Log in"
+
+tests:
+  - id: SHOP-001
+    title: Add a product to the cart
+    priority: high
+    steps:
+      - use: login
+      - step: Click "Add Coffee"
+        expect: The text "Coffee was added to your cart" is displayed
+      - step: Click "Continue shopping"
+        expect: The text "Tea" is displayed
+
+  - id: SHOP-002
+    title: A wrong password is rejected
+    steps:
+      - Navigate to /login
+      - Enter "dana@example.com" in the email field
+      - Enter "wrong" in the password field
+      - step: Click "Log in"
+        expect: The text "Wrong email or password" is displayed

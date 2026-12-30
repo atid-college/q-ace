@@ -1,0 +1,6 @@
+{
+  "cookies": [
+    { "name": "session", "value": "ember-session-7f3a", "domain": "127.0.0.1", "path": "/", "expires": -1, "httpOnly": true, "secure": false, "sameSite": "Lax" }
+  ],
+  "origins": []
+}

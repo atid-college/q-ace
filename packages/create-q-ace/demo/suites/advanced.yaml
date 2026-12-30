@@ -1,0 +1,33 @@
+# API step, data rows, a mock and Hebrew steps. No LLM needed.
+suite: Advanced
+baseURL: http://127.0.0.1:4817
+
+tests:
+  - id: ADV-001
+    title: API step
+    steps:
+      - api:
+          url: /api/products
+          expect: { status: 200, json: { products.0.name: Coffee } }
+
+  - id: ADV-002
+    title: Data driven login
+    data:
+      rows:
+        - { email: dana@example.com }
+        - { email: noa@example.com }
+    steps:
+      - Navigate to /login
+      - Enter "{{email}}" in the email field
+      - Enter "demo123" in the password field
+      - step: Click "Log in"
+        expect: The text "Coffee" is displayed
+
+  - id: ADV-003
+    title: Hebrew steps
+    steps:
+      - נווט אל /login
+      - הזן "dana@example.com" בשדה email
+      - הזן "demo123" בשדה password
+      - לחץ על "Log in"
+      - expect: הטקסט "Coffee" מוצג
