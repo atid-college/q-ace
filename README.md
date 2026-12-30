@@ -1,135 +1,150 @@
 # Q-Ace
 
-Write test cases the way a Software Test Design document does, in YAML (English or Hebrew). An LLM compiles them **once** into plain Playwright code. After that, tests run as ordinary Playwright: no LLM, no API key, and the usual HTML Report and Trace Viewer.
+**Write test cases the way a test design document does. Get plain Playwright code.**
 
-> Status: the roadmap through 1.x is implemented: `init`, `validate`, `compile`, `run`, `estimate`, `usage`, `mcp`, `heal` (including opt-in in-run healing), `ci`, `analyze`, `ui`, `import`, `discover`, `from-spec` and `from-openapi`, plus API steps, data-driven tests with fake data, and mocks. Not built yet: `q-ace record-har`, HAR and OpenAPI mocks, `@q-ace-keep` regions, model routing and `--budget`. The CI templates and the Xray, TestRail, Qase and `.xlsx` importers were written from documentation and not tested against real systems.
+[![CI](https://github.com/atid-college/q-ace/actions/workflows/ci.yml/badge.svg)](https://github.com/atid-college/q-ace/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/%40q-ace-dev%2Fcli)](https://www.npmjs.com/package/@q-ace-dev/cli)
+![license](https://img.shields.io/badge/license-MIT-blue)
 
-## Documentation
+You write tests in YAML, in English or Hebrew. An LLM compiles them **once** into ordinary Playwright tests. From then on they run with no LLM and no API key, with the usual HTML Report and Trace Viewer.
 
-- User manual: [English](docs/user-manual.en.md) | [עברית](docs/user-manual.he.md)
+![A test suite open in the Q-Ace UI](docs/images/suite.png)
 
-```yaml
-suite: Login
-tests:
-  - id: TC-001
-    title: Valid login
-    steps:
-      - Navigate to the login page
-      - Enter "user@example.com" in the email field
-      - step: Click "Login"
-        expect: The user name is displayed
-```
-
-## Develop
+## Quick start
 
 Requires Node 22.13 or newer.
 
 ```
-npm install
-npm test                  # build + unit tests
-npm run validate:examples # validate examples/**/*.yaml with the CLI
-npm run schema -w @q-ace-dev/core   # regenerate packages/core/schemas/suite.schema.json
+npm create q-ace@latest
 ```
 
-### Releasing
+A setup wizard opens in the browser and prepares a project folder: Q-Ace, Playwright, a browser and, if you like, a small demo shop with ready-made tests. The examples of the demo shop compile without an API key.
 
+## How it works
+
+**1. Describe the test.**
+
+```yaml
+suite: Demo shop
+baseURL: http://127.0.0.1:4817
+
+tests:
+  - id: SHOP-001
+    title: Add a product to the cart
+    priority: high
+    steps:
+      - use: login
+      - step: Click "Add Coffee"
+        expect: The text "Coffee was added to your cart" is displayed
 ```
-npm run set-version -- patch    # or minor, major, 1.2.3: updates every package and the lock file
-npm test
-npm run publish:npm -- --dry-run   # clean build, tests, and what would be published
-npm run publish:npm             # publishes all packages, dependencies first (npm login first)
+
+**2. Compile it once** (`q-ace compile`). Q-Ace performs each step in a real browser, records the locator that worked and writes readable Playwright code:
+
+```ts
+await test.step('Click "Add Coffee"', async () => {
+  await page.getByRole('link', { name: 'Add Coffee', exact: true }).click();
+  await expect(page.getByText('Coffee was added to your cart').filter({ visible: true }).first()).toBeVisible();
+});
 ```
 
-A published version cannot be overwritten, so every release needs a new number. If publishing stops half way, run it again: published packages are skipped.
+**3. Run it** (`q-ace run`) as often as you like. It is plain Playwright.
 
-| Package | Purpose |
+A lock file remembers every compiled step, so only new or changed steps are compiled again. YAML is the source of truth and the code is a build artifact you can read, review and commit.
+
+## The management UI
+
+`q-ace ui` opens a local UI (English and Hebrew, light and dark) to write suites, compile, run, review healing proposals and follow results.
+
+| The generated code | Running tests |
 |---|---|
-| `create-q-ace` | `npm create q-ace@latest`: the setup wizard (also behind `setup.bat` / `setup.sh`) and the demo shop (`demo/`) |
-| `@q-ace-dev/cli` (packages/cli) | the `q-ace` command; `@q-ace-dev/cli/runtime` is what generated tests import |
-| `@q-ace-dev/core` | YAML schema, step hashing, lock file, LLM types |
-| `@q-ace-dev/mcp` | MCP server for your own coding agent (`q-ace mcp`) |
-| `@q-ace-dev/reporter` | Playwright reporter writing run history |
-| `@q-ace-dev/ui` | Management UI: Hono server and a plain HTML/JS client (`q-ace ui`) |
+| ![Generated Playwright code](docs/images/code.png) | ![A finished run](docs/images/runs.png) |
 
-## License
+| Self-healing, with your approval | Insights: flaky tests and trends |
+|---|---|
+| ![Healing proposals](docs/images/healing.png) | ![Flaky tests and pass-rate trend](docs/images/insights.png) |
 
-MIT
+![The UI in Hebrew, right to left, dark mode](docs/images/hebrew.png)
 
-## Quick start (inside a project)
+## Features
 
-```
-npm create q-ace@latest     # setup wizard in the browser: installs everything into a project folder
-```
+**Writing tests**
 
-From a clone of this repository, double-click `setup.bat` (macOS / Linux: `sh setup.sh`) to set up a project with the packages built here. `npm run release` writes `release/q-ace-installer`, the same setup for people without the repository.
+- YAML suites with tags, priorities, reusable flows and data rows, including generated fake data
+- UI steps and API steps in the same test, sharing cookies and saved values
+- Network mocks
+- Drafts from what you already have: a specification document (`from-spec`), an OpenAPI file (`from-openapi`), existing test cases from CSV, Excel, Xray, TestRail or Qase (`import`), or a read-only crawl of a running app (`discover`)
 
-Or by hand:
+**Running and maintaining**
+
+- Self-healing of broken locators, after a run or during it. Assertions are never changed, so a real bug still fails
+- Failure clusters, flaky tests and trends from the run history
+- CI mode with a check that the committed code matches the YAML, and templates for GitHub Actions, GitLab, Jenkins, Azure Pipelines and Docker
+- Optional page classes (`"codeStyle": "pom"`), see [examples/pom](examples/pom)
+- Token accounting: estimate the cost before compiling, see the usage after
+
+**Choosing the LLM** (needed only to compile)
+
+- An API key: Gemini, Anthropic, OpenAI, OpenRouter or any OpenAI-compatible server, including local Ollama and LM Studio
+- A subscription you already have: Claude Code, Codex, GitHub Copilot or Kiro
+- Your own coding agent, through the built-in MCP server (`q-ace mcp`)
+
+Secret values such as `${PASSWORD}` are sent to an LLM only as placeholders, never as values.
+
+## Adding Q-Ace to an existing project
 
 ```
 npm i -D @q-ace-dev/cli @playwright/test
 npx playwright install chromium
 npx q-ace init
-cp .env.example .env        # set Q_ACE_PROVIDER and its API key (claude-code needs no key)
-npx q-ace validate          # check the YAML against the schema
-npx q-ace estimate          # what would compile cost?
-npx q-ace compile           # YAML -> tests/generated/*.spec.ts (only new/changed steps use the LLM)
-npx q-ace run               # plain Playwright; no LLM, no key
-npx q-ace usage             # tokens used and saved
-npx q-ace discover https://your-app.example   # read-only crawl -> draft suites/discovered.yaml to review (--menus also opens menus and tabs)
-npx q-ace from-spec spec.md # specification (.md/.txt/.docx/.pdf) -> draft suite, tests tagged by requirement (--list shows the split, no LLM)
-npx q-ace from-openapi openapi.json # OpenAPI / Swagger -> API tests, no LLM; GET only unless --include-writes (--list previews)
-npx q-ace import cases.xlsx  # CSV / Excel / Xray CSV / TestRail XML / Qase JSON / Xray JSON test cases -> YAML suite, no LLM
-npx q-ace ui                # management UI on localhost: suites, runs, healing, insights, token usage (English/Hebrew)
-npx q-ace heal              # heal broken locators after a run (add --apply to write the fix)
-npx q-ace analyze           # failure clusters, flaky tests and trends from the run history (no LLM needed)
-npx q-ace ci                # CI mode: frozen check, run, optional healing (--heal off|suggest|apply)
-npx q-ace init --agent claude   # compile with your own coding agent through MCP, no API key (also codex, copilot, cursor)
-npx q-ace init --ci github      # CI templates (also gitlab, jenkins, azure, docker)
+cp .env.example .env    # choose a provider and add its key
+npx q-ace compile
+npx q-ace run
 ```
 
-## In-run healing (optional)
+## Commands
 
-Set `"inRunHeal": true` in `q-ace.config.json` and run `q-ace compile` (no LLM calls). The generated tests then try a step's stored fallback locators during the run when the primary locator does not match, so a renamed button no longer fails the run. The test passes, is marked "healed" (history, `q-ace analyze`, the UI, the CI summary), and the proposal is saved in `.q-ace/heal/inrun.json` for review: `q-ace heal --apply`, `q-ace ci --heal apply` or the UI's Healing screen. Assertions are never healed, and no LLM is used during a run by default.
+| Command | What it does |
+|---|---|
+| `q-ace init` | create the config and an example suite (`--agent`, `--ci`) |
+| `q-ace validate` | check the YAML against the schema |
+| `q-ace estimate` / `usage` | what compiling would cost / what was used |
+| `q-ace compile` | YAML to `tests/generated/*.spec.ts` |
+| `q-ace run` | run the tests |
+| `q-ace heal` | propose fixes for broken locators (`--apply` writes them) |
+| `q-ace ci` | frozen check, run and optional healing |
+| `q-ace analyze` | failure clusters, flaky tests and trends (no LLM needed) |
+| `q-ace ui` | the management UI |
+| `q-ace mcp` | MCP server for a coding agent |
+| `q-ace discover` / `from-spec` / `from-openapi` / `import` | draft suites |
 
-Optionally an LLM can look for the element when no stored locator works: `"llmHeal": { "enabled": true }` (or the UI's Settings), then compile; `q-ace run --llm-heal` / `--no-llm-heal` for one run. It is off in CI unless `inCI` is set, `onHeal: "fail"` fails such a test until the fix is approved, and `maxPerRun` limits the calls (default 5). See the user manual.
+## Documentation
 
-## POM-lite code style (optional)
+User manual: [English](docs/user-manual.en.md) | [עברית](docs/user-manual.he.md). It is also built into the UI.
 
-Generated code is flat by default (`"codeStyle": "standard"`). To get one small page class per page, change it in `q-ace.config.json` and run `q-ace compile`:
+## Status
 
-```json
-{ "codeStyle": "pom" }
+Young project: version 0.1.x. The GitHub Actions template has been tried on GitHub; the other CI templates and the Xray, TestRail, Qase and `.xlsx` importers were written from documentation and have not been tested against real systems. Problems and ideas are welcome in [Issues](https://github.com/atid-college/q-ace/issues).
+
+## Developing Q-Ace
+
+```
+npm install
+npm test                  # build + tests (needs: npx playwright install chromium)
+npm run build             # also bundles the UI client
+npm run validate:examples
 ```
 
-Locators move to `tests/generated/pages/` (grouped by URL path), while actions and assertions stay in the specs:
+| Package | Purpose |
+|---|---|
+| `create-q-ace` | the setup wizard (also behind `setup.bat` / `setup.sh`) and the demo shop |
+| `@q-ace-dev/cli` | the `q-ace` command; `@q-ace-dev/cli/runtime` is what generated tests import |
+| `@q-ace-dev/core` | YAML schema, compiler, lock file, LLM providers, healing |
+| `@q-ace-dev/mcp` | MCP server |
+| `@q-ace-dev/reporter` | Playwright reporter that writes the run history |
+| `@q-ace-dev/ui` | the management UI: Hono server and a plain HTML/JS client |
 
-```ts
-export class LoginPage {
-  constructor(private readonly page: Page) {}
+Releasing: `npm run set-version -- patch`, then `npm run publish:npm -- --dry-run` and `npm run publish:npm`.
 
-  emailInput = () => this.page.getByRole('textbox', { name: 'Email' });
-}
-```
+## License
 
-A runnable example is in [`examples/pom`](examples/pom).
-
-No LLM is needed to switch. For steps compiled by an older version, `compile` replays them once in the browser to learn which page each element is on, so the application must be running.
-
-## API steps
-
-A step can be an HTTP call, checked and chained with the UI steps of the same test (shared cookies and baseURL):
-
-```yaml
-- api:
-    method: POST
-    url: /api/login
-    json: { email: "{{email}}", password: ${PASSWORD} }
-    expect: { status: 200, json: { token: { exists: true } } }
-    save: { token: token }
-- api:
-    url: /api/orders
-    headers: { Authorization: "Bearer {{token}}" }
-    expect: { status: 2xx, json: { items.0.id: 5 } }
-```
-
-No LLM is involved. `q-ace compile` runs each API step once to verify it, so the system must be up. Wrong responses fail as assertions and are never healed.
+[MIT](LICENSE)
