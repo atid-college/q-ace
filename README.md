@@ -148,3 +148,5 @@ Releasing: `npm run set-version -- patch`, then `npm run publish:npm -- --dry-ru
 ## License
 
 [MIT](LICENSE)
+
+Built with ❤️ by [ATID College](https://atidcollege.co.il/)
